@@ -971,7 +971,9 @@
                     const data = JSON.parse(json);
                     // المخزون يُرسل كفرق حتى لا يمسح جهاز خصم جهاز آخر
                     if (col === 'products' && prev) data.stock = firebase.firestore.FieldValue.increment(Number(item.stock) - Number(prev.stock));
-                    ops.push(b => b.set(root.collection(col).doc(id), data));
+                    // merge ضروري: بدونه يصبح المخزون مساوياً للفرق فقط
+                    const merge = col === 'products' && !!prev;
+                    ops.push(b => b.set(root.collection(col).doc(id), data, { merge }));
                 });
                 old.forEach((v, id) => { if (!next.has(id)) ops.push(b => b.delete(root.collection(col).doc(id))); });
                 synced[col] = next;
